@@ -62,6 +62,8 @@ def main() -> None:
     ]
     files.extend(sorted((ROOT / "report" / "rerun_screenshots").glob("*.png")))
     files.extend(sorted((ROOT / "report" / "rerun_screenshots").glob("rerun_summary.txt")))
+    files.extend(sorted((ROOT / "report" / "figure_screenshots").glob("fig_*.png")))
+    files.extend(sorted((ROOT / "report" / "figure_screenshots").glob("raw_*.png")))
     for pattern in ("src/*.py", "results/tables/*", "results/configs/*", "results/figures/*"):
         files.extend(ROOT.glob(pattern))
     files = [path for path in files if not path.name.endswith("_in_progress.csv")]

@@ -18,9 +18,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\rerun_all.ps1
 
 - 全流程 03:22:01 至 03:56:09 完成，晚窗口 6 个模型在本机重新训练，耗时 1741 秒。
 - `validate_results.py` 34/34 通过，`failed=[]`，最大指标重算误差 1.3183898417423734e-16。
-- 报告正文 19 页（上限 20 页），附录 A 为复跑记录与 3 张 VSCode 截图，附录 B 为全部代码。
-- 代码包 151 个文件，`testzip` 通过；72 个预测文件写入哈希清单。
+- 报告正文 18 页（上限 20 页）。正文图 1–11 已替换为在 VSCode 图像预览中逐张打开 `results/figures/` 原始生成图后的真实屏幕截图；附录 A 为复跑记录与 3 张 VSCode 终端截图，附录 B 为全部代码。
+- 代码包 174 个文件，`testzip` 通过；72 个预测文件写入哈希清单；`report/figure_screenshots/` 含 11 张全屏原图（`raw_01`–`raw_11`）与 11 张裁剪图（`fig_01`–`fig_11`）。
 
-## 报告改动
+## 报告与截图改动
 
-`src/make_report.py` 新增复跑记录附录 A（表 A1 与图 A1–A3）并将代码附录调整为附录 B，正文页数与主实验结果不变；`src/package_submission.py` 将复跑脚本、日志与截图纳入代码 ZIP。完整修改后的 `src/make_report.py` 请从本地提交代码包获取。
+`src/crop_figure_screenshots.py` 从全屏截图自动定位并裁剪图像预览区域（校验与原始图长宽比误差 <0.2%）；`src/make_report.py` 的正文图 1–11 改为读取 `report/figure_screenshots/` 的截图，附录 A 说明截图来源并将代码附录调整为附录 B；`src/package_submission.py` 将复跑脚本、日志、复跑截图与图 1–11 截图纳入代码 ZIP。完整修改后的 `src/make_report.py` 请从本地提交代码包获取。
