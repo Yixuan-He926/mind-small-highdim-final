@@ -360,10 +360,6 @@ def page_decoration(canvas, doc, appendix=False):
     canvas.saveState()
     canvas.setFont("STSong-Light", 8)
     canvas.setFillColor(MUTED)
-    header = "高维数据分析期末项目｜附录" if appendix else "高维数据分析期末项目｜何奕萱"
-    canvas.drawString(2.1 * cm, A4[1] - 1.25 * cm, header)
-    canvas.setStrokeColor(colors.HexColor("#C8D2DC"))
-    canvas.line(2.1 * cm, A4[1] - 1.42 * cm, A4[0] - 2.1 * cm, A4[1] - 1.42 * cm)
     canvas.drawCentredString(A4[0] / 2, 1.15 * cm, str(doc.page))
     canvas.restoreState()
 
@@ -470,7 +466,6 @@ def build_report():
     r = Report()
     r.p("语义内容画像是否足够？", "Title")
     r.p("MIND-small 新闻排序中的行为增益、历史长度与数据量分析", "Subtitle")
-    r.p("《高维数据分析》期末项目　｜　何奕萱　｜　2026 年 12 月", "Subtitle")
     r.story.append(
         HRFlowable(width="100%", thickness=0.8, color=NAVY, spaceBefore=6, spaceAfter=10)
     )
