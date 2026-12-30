@@ -107,7 +107,7 @@ python src/package_submission.py
 powershell -NoProfile -ExecutionPolicy Bypass -File .\rerun_all.ps1
 ```
 
-该脚本依次运行 14 个阶段并写入 `results/logs/full_rerun_console.log`，中途失败会记录退出码后继续。`run_final.py`、`run_posthoc_content_dual.py`、`run_step_control.py` 在对应评估已完成时会以退出码 1 结束并打印 `RuntimeError`，这是防重复覆盖的保护性拒绝，不是实验结果失败。复跑后可用 `python -X utf8 show_rerun_summary.py` 查看阶段摘要。报告仅保留 19 页正文、1 页复跑与校验说明（附录 A）以及 1 页代码仓库链接（附录 B），不再把全部源码排入 PDF。`report/rerun_screenshots/` 保留本次真实复跑的原始 VSCode 截图；报告附录 A 仅列出复跑阶段、退出状态与校验结果，不排入含个人路径或时间的截图；正文图 1–11 使用 `report/figure_screenshots/` 中在 VSCode 图像预览逐张打开 `results/figures/` 原始生成图后的真实截图，`src/crop_figure_screenshots.py` 可从全屏原图重新生成裁剪图。
+该脚本依次运行 14 个阶段并写入 `results/logs/full_rerun_console.log`，中途失败会记录退出码后继续。`run_development.py late`、`run_final.py`、`run_posthoc_content_dual.py`、`run_step_control.py` 在对应评估已完成时会以退出码 1 结束并打印 `RuntimeError`，这是防重复覆盖的保护性拒绝，不是实验结果失败。复跑后可用 `python -X utf8 show_rerun_summary.py` 查看阶段摘要。最终报告正文 16 页，附录 A 为复跑与校验说明（1 页），附录 B 收录全部 21 个自写代码文件并附可点击的公开 GitHub 仓库链接（不计入正文页数）。`report/rerun_screenshots/` 保留本次真实复跑的原始 VSCode 截图；报告附录 A 仅列出复跑阶段、退出状态与校验结果，不排入含个人路径或时间的截图；正文图 1–11 使用 `report/figure_screenshots/` 中在 VSCode 图像预览逐张打开 `results/figures/` 原始生成图后的真实截图，`src/crop_figure_screenshots.py` 可从全屏原图重新生成裁剪图。
 
 ## 7. 评估定义
 

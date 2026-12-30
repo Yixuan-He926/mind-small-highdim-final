@@ -164,7 +164,7 @@
     {
       "name": "report_body_page_limit",
       "passed": true,
-      "details": "19"
+      "details": "16"
     },
     {
       "name": "report_no_empty_pages",
@@ -174,5 +174,5 @@
   ],
   "failed": [],
   "max_metric_recomputation_error": 1.3183898417423734e-16,
-  "validated_utc": "2026-12-30T03:26:34.688464+00:00"
+  "validated_utc": "2026-12-30T10:27:36.930996+00:00"
 }
