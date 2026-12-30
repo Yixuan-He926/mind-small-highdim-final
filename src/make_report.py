@@ -21,6 +21,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.platypus import (
     BaseDocTemplate,
+    CondPageBreak,
     Frame,
     HRFlowable,
     Image,
@@ -122,7 +123,6 @@ class Report:
                 textColor=NAVY,
                 spaceBefore=13,
                 spaceAfter=8,
-                keepWithNext=True,
             ),
             "H2": ParagraphStyle(
                 "H2",
@@ -132,7 +132,6 @@ class Report:
                 textColor=NAVY,
                 spaceBefore=10,
                 spaceAfter=6,
-                keepWithNext=True,
             ),
             "H3": ParagraphStyle(
                 "H3",
@@ -142,7 +141,6 @@ class Report:
                 textColor=BLUE,
                 spaceBefore=8,
                 spaceAfter=4,
-                keepWithNext=True,
             ),
             "Body": ParagraphStyle(
                 "Body",
@@ -176,7 +174,7 @@ class Report:
             "Equation": ParagraphStyle(
                 "Equation",
                 fontName="STSong-Light",
-                fontSize=11.5,
+                fontSize=12,
                 leading=18,
                 alignment=TA_CENTER,
                 textColor=TEXT,
@@ -258,13 +256,17 @@ class Report:
     def p(self, text, style="Body"):
         self.story.append(Paragraph(text, self.styles[style]))
 
-    def h1(self, text):
+    def h1(self, text, keep=3.8 * cm):
+        # 只在页底剩余空间不足以容纳标题和数行正文时换页，允许后续段落自然跨页。
+        self.story.append(CondPageBreak(keep))
         self.p(text, "H1")
 
     def h2(self, text):
+        self.story.append(CondPageBreak(2.9 * cm))
         self.p(text, "H2")
 
     def h3(self, text):
+        self.story.append(CondPageBreak(2.8 * cm))
         self.p(text, "H3")
 
     def bullets(self, items):
@@ -286,18 +288,18 @@ class Report:
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("LEFTPADDING", (0, 0), (-1, -1), 3),
             ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 3),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
         ]
         for row in range(1, len(data)):
             if row % 2 == 0:
                 commands.append(("BACKGROUND", (0, row), (-1, row), PALE))
         table.setStyle(TableStyle(commands))
-        self.story.append(Paragraph(f"表 {number}　{caption}", self.styles["TableCaption"]))
-        self.story.append(table)
-        self.story.append(Spacer(1, 7))
+        caption_para = Paragraph(f"表 {number}　{caption}", self.styles["TableCaption"])
+        # 表格与题注作为整体排版，避免表格被拆到两页或在页底留下孤立题注。
+        self.story.append(KeepTogether([caption_para, table, Spacer(1, 7)]))
 
-    def figure(self, filename, caption, max_width=16.2, max_height=10.2):
+    def figure(self, filename, caption, max_width=15.0, max_height=10.2):
         self.figure_number += 1
         # 正文图 1--11 使用在 VSCode 中逐张打开 results/figures 原始生成图后
         # 截取的真实屏幕截图（裁剪至图像预览区域），不再直接嵌入代码绘图。
@@ -346,9 +348,9 @@ class Report:
             if row % 2 == 0:
                 commands.append(("BACKGROUND", (0, row), (-1, row), PALE))
         table.setStyle(TableStyle(commands))
-        self.story.append(Paragraph(caption, self.styles["TableCaption"]))
-        self.story.append(table)
-        self.story.append(Spacer(1, 7))
+        self.story.append(
+            KeepTogether([Paragraph(caption, self.styles["TableCaption"]), table, Spacer(1, 7)])
+        )
 
     def page_break(self):
         self.story.append(PageBreak())
@@ -390,6 +392,23 @@ def build_document(story):
 def p2_row(frame, key, group, metric):
     selected = frame[(frame["model"] == key) & (frame["group"] == group)]
     return float(selected.iloc[0][metric])
+
+
+def appendix_code_files():
+    """Return all self-written project code appended after the main report."""
+    files = sorted((ROOT / "src").glob("*.py"))
+    files += [
+        ROOT / "reproduction" / "prepare_movielens.py",
+        ROOT / "reproduction" / "patch_lightfm_setup.py",
+        ROOT / "reproduction" / "lightfm" / "reproduce_lightfm.py",
+        ROOT / "reproduction" / "lightfm" / "lightfm-src" / "setup.py",
+        ROOT / "rerun_all.ps1",
+        ROOT / "show_rerun_summary.py",
+    ]
+    missing = [str(path) for path in files if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("Missing code appendix files: " + "; ".join(missing))
+    return files
 
 
 def build_report():
@@ -476,16 +495,16 @@ def build_report():
         f" {semantic['positive_candidate_mean']:.4f}，未点击候选为"
         f" {semantic['negative_candidate_mean']:.4f}；同一次展示内，点击候选相对未点击候选的配对差为"
         f" {semantic['within_impression_difference']:.4f}，95% CI 为"
-        f" {interval_text(semantic['within_impression_difference_ci95'])}。不过，初始 Content-Dual"
-        " 相对直接余弦 Content-Cos 的 MRR 差异很小，区间也跨 0，可见语义向量含有主题信息，"
-        "并不等于换成一个可学习映射就必然更好。"
+        f" {interval_text(semantic['within_impression_difference_ci95'])}。但初始 Content-Dual"
+        " 相对直接余弦 Content-Cos 的 MRR 差异很小，区间也跨 0，说明语义向量含有主题信息，"
+        "换成可学习映射也未必更好。"
     )
     r.p(
-        "第 2 题用完整/末 5 条历史、+Item/+User/+Both 消融、ID 正则化与 paired bootstrap 冻结了"
-        f" {selected_name}（{final_cfg['model']['history']} 历史）。到了较晚窗口，冻结模型相对 Content"
+        "第 2 题通过完整/末 5 条历史、+Item/+User/+Both 消融、ID 正则化与 paired bootstrap 冻结了"
+        f" {selected_name}（{final_cfg['model']['history']} 历史）。在较晚窗口，冻结模型相对 Content"
         f" 的 MRR 配对差为 {late_abstract['difference']:+.4f}，95% CI"
         f" {interval_text(json.loads(late_abstract['ci95']))}，验证期观察到的行为增益没有跨时间复现。"
-        "按历史长度拆分后，未见读者的正差集中在不超过 20 条的三层（约占未见展示的 81%），"
+        "按历史长度分层后，未见读者的正差集中在不超过 20 条的三层（约占未见展示的 81%），"
         "且 +Item 方向相同、幅度更小，说明这部分收益主要来自新闻侧先验，而不是读者残差；"
         "历史较长的未见读者反而受到拖累。第 3 题以整次展示为单位保留 15%、35% 和 100%"
         " 的训练记录。早停诊断显示，35%→100% 的 MRR 跃升伴随有效更新步数从约 26 步增加到"
@@ -500,7 +519,6 @@ def build_report():
         f" {posthoc[(posthoc['split']=='E1') & (posthoc['group']=='overall')]['MRR'].iloc[0]:.4f} 和"
         f" {posthoc[(posthoc['split']=='E2') & (posthoc['group']=='overall')]['MRR'].iloc[0]:.4f}，"
         "冻结模型仍显著更高；但这个对照本身低于 Content-Cos，只作为探索性证据，不改变主结论。"
-        "报告同时保留负结果、不确定性和适用边界，不把单次点估计当作普遍因果结论。"
     )
     r.p("关键词：新闻推荐；语义嵌入；列表排序；冷启动；paired bootstrap；LightFM", "Body")
 
@@ -514,19 +532,19 @@ def build_report():
         " 只用于最后的冻结评价，不参与任何选择。"
     )
     r.p(
-        "比较围绕三个可量化的问题展开：同一次展示内，"
-        "行为残差能否提高 MRR；增益到了未见读者身上是否还在；训练记录减少时，内容模型能否因"
-        "参数共享而更稳健。模型复杂度本身不是这里的比较对象。每个问题都配有简单基线、"
+        "比较集中在三个可量化的问题上：同一次展示内，"
+        "行为残差能否提高 MRR；增益能否延续到未见读者；训练记录减少时，内容模型能否因"
+        "参数共享而更稳健。比较不涉及模型复杂度本身；每个问题都配有简单基线、"
         "消融结构和展示级不确定性。"
     )
     r.p(
-        "除主比较外，报告还加入三项补充诊断：按历史长度拆分未见读者，并检查最终模型权重，"
+        "除主比较外，另做三项补充诊断：按历史长度分层未见读者，并检查最终模型权重，"
         "以区分新闻侧先验和读者残差各自的作用；列出第 3 题各训练比例下的早停 epoch 与有效更新步数，"
         "分析样本量和优化步数各自的贡献；在不改动冻结模型的前提下，对事后 Content-Dual 做一次"
-        " E1/E2 对照，并把它明确标为探索性结果。第 4 题还会交代三次划分和沿用测试集早停带来的偏差。"
+        " E1/E2 对照，并明确标为探索性结果。第 4 题同时说明三次划分和沿用测试集早停带来的偏差。"
     )
 
-    r.h1("2　数据、模型与评估方法")
+    r.h1("2　数据、模型与评估方法", keep=4.6 * cm)
     r.h2("2.1　数据身份与样本边界")
     r.p(
         "数据来自 MIND-small 和课程附件。附件向量由 sentence-transformers/all-MiniLM-L6-v2 生成，"
@@ -621,12 +639,11 @@ def build_report():
         "较晚的 development 数据和 E1/E2 都不会用来回头调整已经冻结的方案。"
     )
 
-    r.page_break()
-    r.h1("3　Problem 1：内容—点击关系与初始排序")
+    r.h1("3　Problem 1：内容—点击关系与初始排序", keep=4.6 * cm)
     r.h2("3.1　类目、语义近邻与向量维度")
     r.p(
-        "早期训练集里，不同类目的 CTR 差别不小，但这一差异同时混有受众规模、曝光机制和时效性的影响，"
-        "不能当作内容对点击的因果效应。样本少的类目尤其需要看区间：northamerica 只有 6"
+        "早期训练集中，不同类目的 CTR 存在明显差异，但这一差异同时混有受众规模、曝光机制和时效性的影响，"
+        "不能视为内容对点击的因果效应。样本较少的类目尤其需要看区间：northamerica 只有 6"
         " 次曝光，单看点估计无法下结论。"
     )
     r.figure("p1_category_ctr.png", "早期训练集各类目曝光量、平滑 CTR 与 Wilson 95% 区间")
@@ -639,9 +656,13 @@ def build_report():
         " 篇新闻上，解释 50%/80%/90%/95% 方差分别需要"
         f" {pca['components_for_variance']['0.5']}/{pca['components_for_variance']['0.8']}/"
         f"{pca['components_for_variance']['0.9']}/{pca['components_for_variance']['0.95']}"
-        " 个主成分。可见这些向量有明显主题结构，但也不是只靠少数几个类目轴就能表示的低维编码。"
+        " 个主成分。这些向量具有明显的主题结构，但也不是只靠少数几个类目轴就能表示的低维编码。"
     )
-    r.figure("p1_embedding_structure.png", "语义近邻的类目一致性与 PCA 累计解释方差")
+    r.figure(
+        "p1_embedding_structure.png",
+        "语义近邻的类目一致性与 PCA 累计解释方差",
+        max_width=14.0,
+    )
 
     r.h2("3.2　点击候选是否更接近历史画像")
     r.p(
@@ -693,11 +714,11 @@ def build_report():
         f" {p1_rows[1][2]}；配对差为 {dual_cos['difference']:+.4f}，95% CI"
         f" {interval_text(json.loads(dual_cos['ci95']))}，还不能认定可学习映射已经超过直接余弦。"
         "Content-Dual 在已见读者上略高，在未见读者上略低，但两个分层的区间同样跨 0。"
-        "这也引出了第 2 题：显式行为 ID 能否在语义画像之外提供额外增益？完整历史又是否只对部分读者有利？"
+        "由此引出第 2 题：显式行为 ID 能否在语义画像之外提供额外增益？完整历史又是否只对部分读者有利？"
     )
     r.figure("p1_initial_models.png", "初始模型的 MRR、nDCG@10 与 AUC")
 
-    r.h1("4　Problem 2：历史长度、读者状态与行为残差")
+    r.h1("4　Problem 2：历史长度、读者状态与行为残差", keep=4.6 * cm)
     r.h2("4.1　比较设计、替代解释与事前预期")
     r.bullets([
         "H1：+User 主要改善已见读者，对未见读者没有结构性帮助。",
@@ -716,7 +737,7 @@ def build_report():
         " 95% CI 下界都大于 0，才接受新增参数，否则退回参数更少的最佳 Content。各结构共用同一批训练"
         "展示、输入、优化器和种子，并在相同展示上比较 MRR/nDCG/AUC 的配对差。先分别选出最佳 Content 与最佳"
         " +Both，再对两者比较；候选若与最高 MRR 的配对 95% CI 跨 0，就算并列，依次优先"
-        "正则化更强、历史更短、点估计更高的方案。因此最终选中的正则化强度不一定是全表 MRR 最高的那一行。"
+        "正则化更强、历史更短、点估计更高的方案。因此最终选中的正则化强度未必是全表 MRR 最高的一行。"
     )
 
     best_key = p2_cfg["best_both_key"]
@@ -741,7 +762,11 @@ def build_report():
         p2_rows,
         [2.4 * cm, 1.6 * cm, 2.2 * cm, 2.2 * cm, 2.2 * cm, 2.2 * cm, 1.8 * cm],
     )
-    r.figure("p2_history_by_user.png", "完整/末 5 条历史在已见与未见读者上的 MRR")
+    r.figure(
+        "p2_history_by_user.png",
+        "完整/末 5 条历史在已见与未见读者上的 MRR",
+        max_width=14.0,
+    )
 
     content_full_mrr = p2_row(p2, "content_full", "overall", "MRR")
     both_full_mrr = p2_row(p2, both_full, "overall", "MRR")
@@ -767,8 +792,8 @@ def build_report():
         f" {unseen_full_pair['difference']:+.4f}，95% CI"
         f" {interval_text(json.loads(unseen_full_pair['ci95']))}，区间跨 0。"
         "两组点估计都为正，但只有已见读者的区间排除了 0，未见读者的增益证据偏弱；"
-        "这些分层比较只用来定位增益来源。末 5"
-        " 条历史相对完整历史的差值可正可负，所以不能简单套用“历史越多，信息越多”来解释排序表现。"
+        "这些分层比较仅用于定位增益来源。末 5"
+        " 条历史相对完整历史的差值可正可负，因此不能套用“历史越多，信息越多”来解释排序表现。"
     )
     mechanism_rows = []
     for _, row in unseen_mech.iterrows():
@@ -796,7 +821,7 @@ def build_report():
         "残差 V<sub>n</sub>、新闻偏置 c<sub>n</sub> 与共享内容映射的交互。上表显示，这一正差高度"
         "集中：空历史（44 次）为 +0.0774，1–5 条（464 次）为 +0.0189，6–20 条（736 次）为"
         "+0.0082；到了 21–50 条（245 次）和超过 50 条（48 次），反而变成 -0.0157 和 -0.0409。+Item"
-        " 单独也呈相同方向，只是幅度更小（+0.0475、+0.0050、+0.0028、-0.0220、-0.0342）。可见"
+        " 单独也呈相同方向，只是幅度更小（+0.0475、+0.0050、+0.0028、-0.0220、-0.0342）。这表明"
         "未见读者的正点估计主要来自新闻侧先验：个人历史不足时，物品级点击倾向可以补上"
         "内容信号；历史变长后，这层先验反而容易和内容信号冲突，而不是读者残差带来的个性化。最终"
         f"三个种子的新闻偏置与训练期平滑 CTR 的 Spearman 相关为"
@@ -836,7 +861,6 @@ def build_report():
         ablation_rows,
         [2.1 * cm, 2.2 * cm, 2.2 * cm, 2.2 * cm, 2.3 * cm, 4.0 * cm],
     )
-    r.figure("p2_ablation.png", "+Item、+User 与 +Both 的行为残差消融")
     item_delta = p2_row(p2, "item_full", "overall", "MRR") - content_full_mrr
     user_delta = p2_row(p2, "user_full", "overall", "MRR") - content_full_mrr
     r.p(
@@ -845,6 +869,7 @@ def build_report():
         f" {both_full_mrr-content_full_mrr:+.4f}。两类行为残差需要放在一起约束，"
         "不能把 +Both 在验证期的提升归到某一个 ID 通道的独立作用上；这也不是对交互机制的因果证明。"
     )
+    r.figure("p2_ablation.png", "+Item、+User 与 +Both 的行为残差消融")
     reg_rows = []
     for reg in (1e-4, 1e-3, 1e-2):
         reg_rows.append([
@@ -927,7 +952,7 @@ def build_report():
         late_interpretation = (
             "较晚检验出现了显著反向差异：验证期的行为增益没有在较晚窗口复现，跨时间"
             "稳定性不足。按预注册规则仍不重新选择，但应下调对 E1/E2 相对增益的预期；"
-            "实际部署前需要重新用近期数据验证。"
+            "实际部署前仍需用近期数据重新验证。"
         )
     else:
         late_interpretation = (
@@ -942,21 +967,20 @@ def build_report():
         (late_pairs["group"] == "unseen") & (late_pairs["metric"] == "MRR")
     ].iloc[0]
     r.p(
-        f"分层看，已见读者的配对差为 {late_seen['difference']:+.4f}，95% CI"
+        f"按读者状态分层，已见读者的配对差为 {late_seen['difference']:+.4f}，95% CI"
         f" {interval_text(json.loads(late_seen['ci95']))}；未见读者为"
         f" {late_unseen['difference']:+.4f}，95% CI"
         f" {interval_text(json.loads(late_unseen['ci95']))}。未见读者的降幅更大，区间也不跨 0，"
         "说明较晚窗口中的反转主要落在未见读者身上。"
     )
 
-    r.page_break()
-    r.h1("5　Problem 3：训练数据量减少后的模型选择")
+    r.h1("5　Problem 3：训练数据量减少后的模型选择", keep=4.6 * cm)
     r.h2("5.1　整次展示抽样与比较口径")
     r.p(
         "第 3 题沿用第 2 题的验证集，以一次新闻展示及其全部候选为单位，从早期训练集中无放回抽取"
         " 15% 和 35%，五个抽样种子为 11、22、33、44、55；100% 数据直接复用第 2 题的三个训练种子，"
         "不重复训练。Content 与 +Both 都比较完整历史和末 5 条历史，+Both 沿用第 2 题选出的 ID 正则化。"
-        "表里报告每次拟合的指标均值与 t 区间，不是先把不同子样本的模型集成再评分。"
+        "表中报告每次拟合的指标均值与 t 区间，不先把不同子样本的模型集成再评分。"
     )
     learning_rows = []
     for structure, history in (
@@ -988,7 +1012,6 @@ def build_report():
         [2.2 * cm, 1.6 * cm, 4.0 * cm, 4.0 * cm, 4.0 * cm],
     )
     r.figure("p3_learning_curves.png", "训练展示保留比例与验证 MRR 学习曲线")
-    r.figure("p3_hybrid_gain.png", "+Both 相对同历史 Content 的 MRR 配对差及 95% t 区间")
     paired_sentences = []
     for rho in (0.15, 0.35, 1.0):
         for history in ("full", "last5"):
@@ -1008,6 +1031,7 @@ def build_report():
         + "；".join(paired_sentences)
         + "。15%/35% 的区间同时包含抽样和优化差异，100% 只包含优化差异。"
     )
+    r.figure("p3_hybrid_gain.png", "+Both 相对同历史 Content 的 MRR 配对差及 95% t 区间")
 
     selection_sentences = []
     for rho in ("0.15", "0.35", "1.0"):
@@ -1054,11 +1078,11 @@ def build_report():
                 )
             )
         r.p(
-            "三个数据量下的最优结构（+Both）都与第 2 题一致，结构选择仍然稳定；历史长度只在部分比例下"
-            "出现点位排序变化："
+            "三个数据量下的最优结构（+Both）都与第 2 题一致，结构选择仍然稳定；历史长度仅在部分比例下"
+            "出现点估计排序变化："
             + "；".join(history_changes)
-            + "。这些差异不足以支持历史偏好发生实质改变，报告保留点估计差异，"
-            "但不据此改写第 2 题的选择。"
+            + "。这些差异不足以支持历史偏好发生实质改变，"
+            "也不据此改写第 2 题的选择。"
         )
     else:
         r.p(
@@ -1097,8 +1121,8 @@ def build_report():
         "训练动态显示，15%/35% 数据下验证 MRR 在第 1–3 个 epoch 就到峰值，平均最佳 epoch 为 1.0–1.6；"
         "100% 数据需要 14–37 个 epoch（+Both/full 平均 15.3，Content/full 平均 26.7）。按 batch"
         " 256 折算，+Both/full 的平均有效更新步数从 15% 的约 17 步、35% 的约 26 步增加到 100%"
-        " 的约 1,150 步（35%→100% 约 44 倍）。可见 35%→100% 的 MRR 跃升不只来自样本量，"
-        "也伴随着有效训练步数的大幅增加：数据少时早停来得很快，继续训练只会走向过拟合。"
+        " 的约 1,150 步（35%→100% 约 44 倍）。可见 35%→100% 的 MRR 跃升不仅来自样本量，"
+        "也伴随有效训练步数的大幅增加：数据少时早停很快到来，继续训练只会走向过拟合。"
     )
     control_rows = []
     for rho in (0.15, 0.35, 1.0):
@@ -1128,7 +1152,7 @@ def build_report():
         ].iloc[0]
     )
     r.p(
-        "为了直接检查优化步数混杂，另外补了一组固定 75 步的事后控制实验（+Both/full、λID=1e-2、种子"
+        "为直接检查优化步数混杂，另补一组固定 75 步的事后控制实验（+Both/full、λID=1e-2、种子"
         " 11/22/33，只看验证集；75 步大约相当于 100% 数据的 1 个 epoch、15% 数据的 6.25 个 epoch）："
         f"15% 的验证 MRR 为 {sc[0.15]:.4f}，35% 为 {sc[0.35]:.4f}，100% 为 {sc[1.0]:.4f}；"
         f"100% 比 35% 只高 {sc[1.0]-sc[0.35]:+.4f}，比 15% 高"
@@ -1189,12 +1213,12 @@ def build_report():
         )
     else:
         r.p(
-            "15% 和 35% 下都没有出现预注册的“+Both 相对同历史 Content 平均 MRR 反转”，"
+            "15% 和 35% 下均未出现预注册的“+Both 相对同历史 Content 平均 MRR 反转”，"
             "所以没有额外调整 λID/ρ。这个“未触发”本身也是实验结果，"
             "避免看到完整结果后再临时扩大搜索。"
         )
 
-    r.h1("6　Problem 4：LightFM 公开研究复现")
+    r.h1("6　Problem 4：LightFM 公开研究复现", keep=4.6 * cm)
     r.h2("6.1　研究选择、公开代码与复现设置")
     r.p(
         "选择 Kula (2015)《Metadata Embeddings for User and Item Cold-start Recommendations》，"
@@ -1222,15 +1246,19 @@ def build_report():
             f4(row["reproduced_mean_auc"]),
             f4(row["reproduced_sd_auc"]),
             f"{row['difference_from_original']:+.4f}",
-            ", ".join(f4(x) for x in row["split_aucs"]).replace(", ", "<br/>"),
+            ", ".join(f4(x) for x in row["split_aucs"]),
         ])
     r.table(
         "Kula (2015) MovieLens 物品冷启动：原文与本次复现",
         ["模型", "原文 AUC", "复现均值", "划分 SD", "均值差", "三次划分 AUC"],
         p4_rows,
-        [3.4 * cm, 1.9 * cm, 2.0 * cm, 1.7 * cm, 1.7 * cm, 3.1 * cm],
+        [3.1 * cm, 1.8 * cm, 2.0 * cm, 1.6 * cm, 1.8 * cm, 4.9 * cm],
     )
-    r.figure("p4_lightfm_reproduction.png", "MovieLens 物品冷启动：原文与三个固定划分复现")
+    r.figure(
+        "p4_lightfm_reproduction.png",
+        "MovieLens 物品冷启动：原文与三个固定划分复现",
+        max_width=13.8,
+    )
 
     r.h2("6.2　差异解释与对本项目的适用性")
     r.p(
@@ -1242,8 +1270,8 @@ def build_report():
         "而不是原文的十次划分、随机种子、标签版本不同（1,010 对 1,030），以及 Python"
         " 3/LightFM 1.17 与旧实验环境的差异；三个模型共用同一批划分，模型之间的相对比较仍是配对的，"
         "但三次划分对均值的估计本身有抽样不确定性，也不能把与原文 0.01–0.014 的 AUC 差异"
-        "全归到某一个因素上。本次没有复现 LSI-LR、LSI-UP 或 CrossValidated，"
-        "所以不对原文的其他结论作扩展。"
+        "全部归因于某一因素。本次未复现 LSI-LR、LSI-UP 或 CrossValidated，"
+        "因此不对原文的其他结论作扩展。"
     )
     r.p(
         "为了忠实复现，保留了原文“测试集表现不再改善就早停”的规则。这会让复现值带上测试集选择偏差，"
@@ -1255,8 +1283,7 @@ def build_report():
         "但对原始绝对数值仍应保守解读，也不能代替独立验证集。"
     )
 
-    r.page_break()
-    r.h1("7　冻结后的 E1/E2 最终评估")
+    r.h1("7　冻结后的 E1/E2 最终评估", keep=4.6 * cm)
     r.h2("7.1　最终拟合与防泄漏检查")
     r.p(
         f"最终配置为 {selected_name}、{final_cfg['model']['history']} 历史、64 维、"
@@ -1295,7 +1322,7 @@ def build_report():
         final_rows,
         [1.2 * cm, 3.1 * cm, 1.7 * cm, 1.6 * cm, 1.8 * cm, 2.0 * cm, 1.6 * cm, 3.4 * cm],
     )
-    r.figure("final_E1_E2.png", "冻结最终模型在 E1 与 E2 上的独立结果")
+    r.figure("final_E1_E2.png", "冻结最终模型在 E1 与 E2 上的独立结果", max_width=14.2)
 
     seen_rows = []
     for split in ("E1", "E2"):
@@ -1364,20 +1391,20 @@ def build_report():
     )
 
     r.p(
-        "这里要分清对照对象：最终固定的基线只有 Popularity 和 Content-Cos，不含较晚检验中的"
+        "这里需区分对照对象：最终固定的基线只有 Popularity 和 Content-Cos，不含较晚检验中的"
         "可学习 Content-Dual。因此，E1/E2 上优于 Content-Cos，并不能直接推出 +Both 也优于较晚窗口的"
-        " Content-Dual。为了直接比较这个可学习内容对照，7.2 在 E1/E2 上补做一次事后探索性的"
+        " Content-Dual。为直接比较这一可学习内容对照，7.2 在 E1/E2 上补做一次事后探索性的"
         " Content-Dual 评估；它不参与任何模型选择，也不改动已经冻结的最终模型。"
     )
 
     r.h2("7.2　事后探索性对照：可学习 Content-Dual 在 E1/E2 的一次性评估")
     r.p(
         "较晚窗口里，冻结的 +Both 显著低于更简单的 Content-Dual，而原来的冻结基线只有"
-        " Popularity 和 Content-Cos。为了看这一差距是否延续到 E1/E2，又训练了一次事后 Content-Dual"
+        " Popularity 和 Content-Cos。为检验这一差距是否延续到 E1/E2，又训练了一次事后 Content-Dual"
         " 对照，设计在训练前就已冻结，并写入 posthoc_content_dual_config.json：结构为"
         " Content-Dual（64 维、完整历史），固定 24 个 epoch（第 1 题三个开发种子最佳 epoch 23、"
         "33、24 的中位数），种子 11/22/33，在全部 31,697 次 development 展示上重新拟合；训练"
-        "期间不查看 E1/E2 或验证集，训练结束后一次性评价。这个对照明确定位为事后探索，"
+        "期间不查看 E1/E2 或验证集，训练结束后一次性评价。该对照定位为事后探索，"
         "不用于选择模型，也不替换主结果中的冻结方案。"
     )
     posthoc_rows = []
@@ -1461,11 +1488,11 @@ def build_report():
         )
     r.p(
         "；".join(posthoc_sentences)
-        + "。因此，在 E1/E2 上冻结 +Both 与可学习 Content-Dual 的差距不但没有消失，反而比它与"
-        " Content-Cos 的差距更大；这也直接回应了 7.1 节提到的可学习 Content-Dual 对照。但要注意，"
+        + "。因此，在 E1/E2 上冻结 +Both 与 Content-Dual 的差距没有消失，反而大于它与"
+        " Content-Cos 的差距，也回应了 7.1 节留下的对照问题。但要注意，"
         "事后 Content-Dual 同时显著低于无参数的 Content-Cos（"
         + "；".join(posthoc_cos_sentences)
-        + "），说明这次固定 24 个 epoch、用全量数据重训的 Content-Dual 比预想中更弱，"
+        + "），说明这次固定 24 个 epoch、以全量数据重训的 Content-Dual 比预期更弱，"
         "可能与固定 epoch 和全量数据不匹配有关（过拟合或优化不足）。所以不能据此把较晚窗口的负结果"
         "判成偶然，也不能把事后对照当作事前选择依据。较晚窗口的负差与 E1/E2 的正差，更可能来自时间窗口、"
         "训练数据量和早停协议的交互；主结论仍以冻结配置和 7.1 的固定基线为准。"
@@ -1473,35 +1500,35 @@ def build_report():
 
     r.h1("8　结论与局限")
     r.p(
-        "语义向量确实含有明显的主题信息和点击相关信息：近邻的类目一致率远高于随机水平，"
+        "语义向量含有明显的主题信息和点击相关信息：近邻的类目一致率远高于随机水平，"
         "点击候选与历史画像的余弦也更高。不过，Content-Dual 相对 Content-Cos 的验证 MRR"
-        " 差异很小，区间还跨 0，说明语义表示和可学习容量并不能混为一谈。"
+        " 差异很小，区间还跨 0，说明语义表示和可学习容量不能混为一谈。"
         "经过结构、历史、读者状态和数据量几组实验，最终选定"
         f" {selected_name}/{final_cfg['model']['history']}；这一选择在开发期和固定验证窗口内有证据支持，"
         f"但较晚窗口的 MRR 配对差为 {late_abstract['difference']:+.4f}，95% CI"
         f" {interval_text(json.loads(late_abstract['ci95']))}，"
-        "可见数据量上的稳健性替代不了跨时间的稳健性，行为增益能否在部署中兑现还需要重新验证。"
+        "这说明数据量上的稳健性不能替代跨时间稳健性，行为增益能否在部署中兑现仍需重新验证。"
         "事后 Content-Dual 对照在 E1/E2 上的 MRR 为 0.3395、0.3405，冻结模型分别高"
-        " +0.0266、+0.0320；但这个对照同时比 Content-Cos 低 0.0108、0.0141，因此作为探索性"
-        "对照：它不支持“较晚负差会在所有测试窗口复现”，也无法抵消较晚负差或证明普遍优势。"
+        " +0.0266、+0.0320；但这个对照同时比 Content-Cos 低 0.0108、0.0141。作为探索性"
+        "对照，它不支持“较晚负差会在所有测试窗口复现”，也无法抵消较晚负差或证明普遍优势。"
         "未见读者诊断进一步表明，正差主要集中在历史不超过 20 条的三层，来源是新闻侧先验，"
         "而非读者残差带来的个性化；第 3 题的固定 75 步控制显示，相同步数下差距缩小到约 +0.004，"
         "但 100% 在该预算下仍明显欠拟合，15%/35% 又已越过各自早停最优点，"
         "所以这组控制只能作为步数混杂的辅助诊断。"
-        "第 4 题的 LightFM 复现则提供了独立的外部证据：共享元数据能让物品冷启动明显超过 MF，"
+        "第 4 题的 LightFM 复现提供了独立的外部证据：共享元数据能让物品冷启动明显超过 MF，"
         "加上 ID 之后还有有限增益。"
     )
     r.p(
         "本研究主要有五方面局限。MIND-small 的时间窗口较短，长期兴趣漂移和新闻生命周期无法充分识别。"
         "点击是曝光后的结果，位置偏差和编辑策略也没有随机化，因此实验能说明的是预测相关性，不是因果效应。"
-        "模型容量有意保持保守：内容侧只有线性映射，行为侧只是 ID 残差，没有位置编码、时间衰减或跨新闻"
+        "模型容量保持保守：内容侧只有线性映射，行为侧只是 ID 残差，没有位置编码、时间衰减或跨新闻"
         "注意力；第 3 题的固定 75 步控制在 100% 数据上明显欠拟合，在 15%/35% 上又已超过早停最优点，"
         "既不能单独分离步数与数据量，也不能代表充分训练后的数据量曲线。语义输入只有"
         "标题+摘要的单向量，没有使用正文、实体、展示位置和跨新闻交互。ID 残差则是简化的"
         "协同信号，不能代表更深的序列模型。Problem 4 只复现三个模型、三个划分，且保留原文的测试集早停；"
-        "事后 Content-Dual 也只用固定 24 个 epoch 和三个种子，替代不了完整的超参搜索。"
-        "后续可以研究时间感知编码、曝光位置校正、序列注意力和更严格的独立复现，"
-        "但这些方向不在本次结果中提前宣称。"
+        "事后 Content-Dual 也只用固定 24 个 epoch 和三个种子，不能替代完整的超参搜索。"
+        "后续可研究时间感知编码、曝光位置校正、序列注意力和更严格的独立复现，"
+        "但本次结果不提前宣称这些方向。"
     )
 
     r.h1("参考文献与复现来源")
@@ -1593,49 +1620,68 @@ def build_report():
         "本附录只记录本次复跑与校验结果，不计入正文页数。"
     )
     r.page_break()
-    r.h1("附录 B：代码与复现仓库（不计入正文页数）")
+    r.h1("附录 B：全部代码（不计入正文页数）")
     r.p(
-        "完整实验代码、复现流程、实验配置与结果表已同步到公开 GitHub 仓库："
+        "完整实验代码、复现流程、冻结配置与结果表也同步在公开 GitHub 仓库："
     )
     r.p(
         f'<a href="{REPO_URL}">{REPO_URL}</a>',
         "Reference",
     )
+    code_files = appendix_code_files()
     r.p(
-        "仓库根目录 README.md 给出数据准备、主实验、Problem 4 复现、报告生成与独立校验的完整步骤；"
-        "src/ 保存全部实验与报告代码，reproduction/ 保存 LightFM 公开研究复现代码与输出，"
-        "results/configs/ 与 results/tables/ 保存冻结配置和逐实验结果。"
+        f"以下按文件给出本次实验、分析与报告生成的全部自有代码（共 {len(code_files)} 个文件，"
+        "含复跑脚本和 LightFM 兼容补丁后的 setup.py）；代码为真实文本，可选择、复制和粘贴。"
+        "第三方 LightFM 官方算法源码不在报告中重复，其版本、提交号与复现步骤见仓库及复现代码说明。"
     )
-    r.p(
-        "原始 MIND-small 与课程附件数据不随仓库分发，按 README 的说明放置或下载；"
-        "未放入仓库的逐候选预测文件可由仓库脚本重跑生成。"
+    r.styles["CodeFileFirst"] = ParagraphStyle(
+        "CodeFileFirst", parent=r.styles["CodeFile"], keepWithNext=False
     )
+    for index, path in enumerate(code_files):
+        relative = path.relative_to(ROOT)
+        r.p(str(relative), "CodeFileFirst" if index == 0 else "CodeFile")
+        text = path.read_text(encoding="utf-8-sig").replace("\t", "    ")
+        r.story.append(Preformatted(text, r.styles["Code"], maxLineLength=108))
 
     build_document(r.story)
-    return r.table_number, r.figure_number, 0
+    return r.table_number, r.figure_number, len(code_files)
 
 
 def validate_pdf():
+    expected_code_files = appendix_code_files()
+    expected_relatives = [str(path.relative_to(ROOT)) for path in expected_code_files]
     with pymupdf.open(OUT) as document:
         page_texts = [page.get_text("text", sort=True) for page in document]
-        appendix_pages = [i for i, text in enumerate(page_texts) if "附录 A：复跑与校验说明" in text]
+        appendix_pages = [
+            i for i, text in enumerate(page_texts) if "附录 A：复跑与校验说明" in text
+        ]
         if not appendix_pages:
             raise ValueError("Rerun appendix marker not found")
-        code_appendix_pages = [i for i, text in enumerate(page_texts) if "附录 B：代码与复现仓库" in text]
+        body_pages = appendix_pages[0]
+        code_appendix_pages = [
+            i
+            for i, text in enumerate(page_texts)
+            if i > body_pages and "附录 B：全部代码" in text
+        ]
         if not code_appendix_pages:
             raise ValueError("Code appendix marker not found")
-        body_pages = appendix_pages[0]
         code_start = code_appendix_pages[0]
         appendix_text = "".join(page_texts[body_pages:code_start])
         appendix_images = sum(
             1 for page in document[body_pages:code_start] for info in (page.get_images() or []) if info
         )
-        code_text = "".join(page_texts[code_start:]).replace("\n", "").replace(" ", "")
+        code_text = "".join(page_texts[code_start:])
+        code_text_compact = (
+            code_text.replace("\n", "").replace("\r", "").replace(" ", "").replace("\t", "")
+        )
         code_links = [
             link.get("uri")
             for page in document[code_start:]
             for link in (page.get_links() or [])
             if link.get("uri")
+        ]
+        code_headings_found = [
+            relative for relative in expected_relatives if relative in code_text_compact
         ]
         checks = {
             "file": OUT.name,
@@ -1656,9 +1702,13 @@ def validate_pdf():
             ),
             "rerun_screenshots_count": appendix_images,
             "rerun_appendix_images_absent": appendix_images == 0,
-            "code_appendix_repo_link_present": REPO_URL in code_text,
+            "code_appendix_repo_link_present": REPO_URL in code_text_compact,
             "code_appendix_repo_link_clickable": REPO_URL in code_links,
-            "code_appendix_single_page": document.page_count == code_start + 1,
+            "code_files_expected": len(expected_code_files),
+            "code_files_found": len(code_headings_found),
+            "code_appendix_all_files_present": len(code_headings_found) == len(expected_code_files),
+            "code_appendix_copyable_text_chars": len(code_text_compact),
+            "code_appendix_copyable_text_present": len(code_text_compact) > 50000,
             "placeholder_absent": not any(
                 token in "".join(page_texts[:body_pages])
                 for token in ("TODO", "待补结果", "{{", "NaN")
@@ -1679,8 +1729,11 @@ def validate_pdf():
             raise ValueError("Rerun appendix should not contain screenshots with timestamps or paths")
         if not checks["code_appendix_repo_link_present"] or not checks["code_appendix_repo_link_clickable"]:
             raise ValueError("Repository link is missing or not clickable in Appendix B")
-        if not checks["code_appendix_single_page"]:
-            raise ValueError("Appendix B should be a single page linking to the repository")
+        if not checks["code_appendix_all_files_present"]:
+            missing = sorted(set(expected_relatives) - set(code_headings_found))
+            raise ValueError(f"Code appendix is missing files: {missing}")
+        if not checks["code_appendix_copyable_text_present"]:
+            raise ValueError("Code appendix does not contain a substantial copyable text layer")
         if checks["empty_pages"]:
             raise ValueError(f"Empty pages detected: {checks['empty_pages']}")
         validation_path = ROOT / "report" / "pdf_validation.json"
