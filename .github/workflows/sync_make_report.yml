@@ -1,0 +1,28 @@
+name: Sync final make_report.py
+
+on:
+  push:
+    paths:
+      - .github/workflows/sync_make_report.yml
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify final source
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/CL63p3stqc" -o src/make_report.py
+          echo "145cb782fe42acf956238e8831bd933ba8fbb5b05f5302d5c79c3a903f6570ea  src/make_report.py" | sha256sum -c -
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/make_report.py
+          git diff --cached --quiet || git commit -m "Update make_report.py to final report version"
+          git push
