@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "created_utc": "2026-12-26T19:16:37.827451+00:00",
+  "analysis_role": "post-hoc exploratory comparator; never used for model selection",
+  "model": {
+    "structure": "content_dual",
+    "history": "full",
+    "dimension": 64,
+    "fixed_epochs": 24,
+    "fixed_epoch_rule": "median of P1 Content-Dual development best epochs (23, 33, 24)",
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "training_data": "all 31,697 development impressions",
+    "validation_during_fit": false
+  },
+  "evaluation_splits": [
+    "E1",
+    "E2"
+  ],
+  "code_sha256": {
+    "ranking.py": "6a92b917d9c29d57ab81d564542c69cb041793777cf53c9aecc889fbdfc5f691",
+    "mind_data.py": "c138f50afc90bf7677fdca0468b1647b68f7a810d02baaf19392bb22e6e9f829",
+    "run_posthoc_content_dual.py": "6f8179978210760a1c945fe89295f6b7d05631ee70f86fe3b2ea1a877c1512ff"
+  },
+  "completed_utc": "2026-12-26T19:34:34.939893+00:00",
+  "training_seconds": {
+    "11": 364.4392442703247,
+    "22": 330.9140419960022,
+    "33": 324.8210573196411
+  }
+}

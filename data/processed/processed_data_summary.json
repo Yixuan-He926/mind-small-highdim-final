@@ -1,0 +1,159 @@
+{
+  "news": {
+    "rows": 65238,
+    "dimension": 384,
+    "max_norm_error": 2.384185791015625e-07
+  },
+  "time_partition": {
+    "rule": "time < 60% boundary => train; time < 80% boundary => validation; otherwise late; boundary timestamps stay whole",
+    "boundary_times": [
+      "2019-11-12T20:16:24",
+      "2019-11-13T20:04:53"
+    ],
+    "counts": {
+      "train": 19018,
+      "validation": 6339,
+      "late": 6340,
+      "train_seen_user_impressions": 19018,
+      "train_unique_users": 8024,
+      "validation_seen_user_impressions": 4802,
+      "validation_unique_users": 4240,
+      "late_seen_user_impressions": 4699,
+      "late_unique_users": 4151
+    },
+    "time_ranges": {
+      "train": [
+        "2019-11-09T00:04:45",
+        "2019-11-12T20:15:53"
+      ],
+      "validation": [
+        "2019-11-12T20:16:24",
+        "2019-11-13T20:04:30"
+      ],
+      "late": [
+        "2019-11-13T20:04:53",
+        "2019-11-14T23:59:13"
+      ]
+    },
+    "seen_users_among_train_impressions": 8024
+  },
+  "development": {
+    "impressions": 31697,
+    "candidate_rows": 1181137,
+    "clicked_rows": 48066,
+    "candidate_ctr": 0.04069468656049213,
+    "candidate_list_size": {
+      "mean": 37.263368773070006,
+      "std": 38.28747610096197,
+      "min": 2,
+      "p25": 10.0,
+      "median": 25.0,
+      "p75": 51.0,
+      "p90": 91.0,
+      "p95": 117.0,
+      "max": 295
+    },
+    "history_length": {
+      "mean": 33.67514275798972,
+      "std": 42.68049474303463,
+      "min": 0,
+      "p25": 8.0,
+      "median": 19.0,
+      "p75": 42.0,
+      "p90": 80.0,
+      "p95": 117.0,
+      "max": 386
+    },
+    "empty_history_impressions": 708,
+    "no_positive_impressions": 0,
+    "no_negative_impressions": 0,
+    "common_metric_cohort": 31697,
+    "per_time_partition": {
+      "train": {
+        "impressions": 19018,
+        "candidate_rows": 678640,
+        "candidate_ctr": 0.04203259460096664,
+        "seen_user_impressions": 19018,
+        "common_metric_cohort": 19018
+      },
+      "validation": {
+        "impressions": 6339,
+        "candidate_rows": 249262,
+        "candidate_ctr": 0.03862602402291565,
+        "seen_user_impressions": 4802,
+        "common_metric_cohort": 6339
+      },
+      "late": {
+        "impressions": 6340,
+        "candidate_rows": 253235,
+        "candidate_ctr": 0.039145457776373724,
+        "seen_user_impressions": 4699,
+        "common_metric_cohort": 6340
+      }
+    }
+  },
+  "E1": {
+    "impressions": 14749,
+    "candidate_rows": 551166,
+    "clicked_rows": 22494,
+    "candidate_ctr": 0.040811661096656904,
+    "candidate_list_size": {
+      "mean": 37.36971998101566,
+      "std": 38.8494147973931,
+      "min": 2,
+      "p25": 11.0,
+      "median": 23.0,
+      "p75": 51.0,
+      "p90": 91.0,
+      "p95": 117.0,
+      "max": 295
+    },
+    "history_length": {
+      "mean": 32.99227066241779,
+      "std": 40.191644706508576,
+      "min": 0,
+      "p25": 8.0,
+      "median": 19.0,
+      "p75": 43.0,
+      "p90": 80.0,
+      "p95": 113.0,
+      "max": 372
+    },
+    "empty_history_impressions": 465,
+    "no_positive_impressions": 0,
+    "no_negative_impressions": 0,
+    "common_metric_cohort": 14749
+  },
+  "E2": {
+    "impressions": 14528,
+    "candidate_rows": 542994,
+    "clicked_rows": 21962,
+    "candidate_ctr": 0.04044611910997175,
+    "candidate_list_size": {
+      "mean": 37.37568832599119,
+      "std": 39.256056357008426,
+      "min": 2,
+      "p25": 10.0,
+      "median": 23.0,
+      "p75": 52.0,
+      "p90": 92.0,
+      "p95": 119.0,
+      "max": 292
+    },
+    "history_length": {
+      "mean": 31.498967511013216,
+      "std": 37.11437924189301,
+      "min": 0,
+      "p25": 8.0,
+      "median": 19.0,
+      "p75": 41.0,
+      "p90": 77.0,
+      "p95": 103.0,
+      "max": 385
+    },
+    "empty_history_impressions": 434,
+    "no_positive_impressions": 0,
+    "no_negative_impressions": 0,
+    "common_metric_cohort": 14528
+  }
+}

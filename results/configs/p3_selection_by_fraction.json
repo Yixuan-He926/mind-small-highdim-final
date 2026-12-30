@@ -1,0 +1,23 @@
+{
+  "0.15": {
+    "structure": "both",
+    "history": "full",
+    "MRR_mean": 0.2806005243567455,
+    "matches_p2_structure": true,
+    "matches_p2_history": true
+  },
+  "0.35": {
+    "structure": "both",
+    "history": "last5",
+    "MRR_mean": 0.28159492222910026,
+    "matches_p2_structure": true,
+    "matches_p2_history": false
+  },
+  "1.0": {
+    "structure": "both",
+    "history": "full",
+    "MRR_mean": 0.34824122367124577,
+    "matches_p2_structure": true,
+    "matches_p2_history": true
+  }
+}

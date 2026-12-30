@@ -1,0 +1,35 @@
+{
+  "status": "completed",
+  "created_utc": "2026-12-24T22:02:11.598316+00:00",
+  "model": {
+    "structure": "both",
+    "history": "full",
+    "id_regularisation": 0.01,
+    "dimension": 64,
+    "fixed_epochs": 16,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "training_data": "all 31,697 development impressions",
+    "validation_during_final_fit": false
+  },
+  "baselines": [
+    "all-development smoothed popularity",
+    "full-history Content-Cos with popularity fallback"
+  ],
+  "code_sha256": {
+    "prepare_data.py": "6c15067b6f676f87f611eac97bad8b15063711c057f6b94421c7f40110778d43",
+    "mind_data.py": "c138f50afc90bf7677fdca0468b1647b68f7a810d02baaf19392bb22e6e9f829",
+    "ranking.py": "6a92b917d9c29d57ab81d564542c69cb041793777cf53c9aecc889fbdfc5f691",
+    "run_development.py": "bca65d40783820144abfd1c3c9555804167f3f26cf1f01cba808c088db141c76",
+    "run_data_size.py": "376d7c30c4718c6bbf31e8fe5a2e29ac79f5f1c47aa931cb544a75dcbe21924a",
+    "run_final.py": "51446dfc451a294b1478ff979a4565524ae4eda2e9b2be2541607e5f15c92ca8"
+  },
+  "data_manifest_sha256": "1d3c5a8df68fe744bf1218a89a3396ce5c188e33c60603deefeaacc714b16832",
+  "protocol_sha256": "2692a34f6ff0def258dd9c6e200a8428bc03e3ed7ef79ad2fba97e0bcbea3ece",
+  "p2_config_sha256": "a32cccb029c63a6b632fbacb49c480ad8baf284582abbb79462d825dd3b4ebc2",
+  "E1_E2_evaluated": true,
+  "completed_utc": "2026-12-24T22:14:31.056873+00:00"
+}

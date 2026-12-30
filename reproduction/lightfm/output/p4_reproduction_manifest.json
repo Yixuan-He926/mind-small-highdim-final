@@ -1,0 +1,29 @@
+{
+  "raw_ratings": 10000054,
+  "filtered_interactions": 9996948,
+  "users": 69878,
+  "title_features": 10679,
+  "tag_features": 1010,
+  "tag_cells": 82753,
+  "items": 10681,
+  "positive_interactions": 5005684,
+  "negative_interactions": 4991264,
+  "archives_sha256": {
+    "ml-10m.zip": "813c411ccb6122564edfe752e7f80c4dcc5aa25fa94c93622f6877a7ba252862",
+    "tag-genome.zip": "389e895fcf58144f89cae1f45d6f44430ed2ce6b6db988d0037e6643b23bc786"
+  },
+  "settings": {
+    "dimension": 64,
+    "learning_rate": 0.05,
+    "max_epochs": 30,
+    "test_fraction": 0.2,
+    "positive_threshold": 4.0,
+    "tag_relevance_threshold": 0.8,
+    "tag_popularity_minimum": 20
+  },
+  "code": {
+    "lightfm_version": "1.17",
+    "lightfm_commit": "688feded0717f289933b95a0134bad6fbe547331",
+    "paper_commit": "e3b07b6cb2e4a8d10af1ec084ab2afc005a87270"
+  }
+}

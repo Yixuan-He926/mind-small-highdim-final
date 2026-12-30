@@ -1,0 +1,9 @@
+{
+  "python": "3.12.11 (main, Jul 23 2025, 00:34:44) [Clang 20.1.4 ]",
+  "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "build_cython": "0.29.37",
+  "lightfm": "1.17",
+  "command": ".venv/bin/python reproduce_lightfm.py --splits 3 --epochs 30 --models MF,tags,tags_ids"
+}

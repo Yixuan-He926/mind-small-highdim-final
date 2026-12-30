@@ -3,7 +3,14 @@ chcp 65001 > $null
 $env:PYTHONIOENCODING = 'utf-8'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $root
-$py = 'C:\Users\ridiculous\AppData\Local\Programs\Python\Python311\python.exe'
+$py = $env:PYTHON
+if (-not $py) {
+    $cmd = Get-Command python -ErrorAction SilentlyContinue
+    if ($cmd) { $py = $cmd.Source }
+}
+if (-not $py) {
+    throw 'Python not found. Install requirements.txt and set $env:PYTHON to the Python 3.11 interpreter path.'
+}
 $logDir = Join-Path $root 'results\logs'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $log = Join-Path $logDir 'full_rerun_console.log'

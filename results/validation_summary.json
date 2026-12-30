@@ -1,0 +1,178 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "split_keys_unique",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "all_split_ids_matched",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "news_count",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "development_time_order",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "development_partition_sizes",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p1_predictions_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p2_predictions_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "late_predictions_recomputed_once",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p3_subsample_predictions_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p3_aggregate_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p3_paired_intervals_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p2_unseen_history_mechanism_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p2_late_unseen_history_mechanism_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p3_epoch_steps_diagnostics_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "step_control_completed_and_exploratory",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "step_control_script_hash",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p3_step_control_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p2_model_weight_diagnostics_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_evaluated_once",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_code_hash/prepare_data.py",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_code_hash/mind_data.py",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_code_hash/ranking.py",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_code_hash/run_development.py",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_code_hash/run_data_size.py",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_code_hash/run_final.py",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_data_manifest_hash",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_protocol_hash",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "final_predictions_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "posthoc_completed_and_exploratory",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "posthoc_script_hash",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "posthoc_content_dual_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "p4_split_summaries_recomputed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "report_body_page_limit",
+      "passed": true,
+      "details": "19"
+    },
+    {
+      "name": "report_no_empty_pages",
+      "passed": true,
+      "details": ""
+    }
+  ],
+  "failed": [],
+  "max_metric_recomputation_error": 1.3183898417423734e-16,
+  "validated_utc": "2026-12-30T03:26:34.688464+00:00"
+}

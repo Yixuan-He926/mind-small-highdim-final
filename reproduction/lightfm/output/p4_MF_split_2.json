@@ -1,0 +1,27 @@
+{
+  "model": "MF",
+  "split": 2,
+  "best_test_auc": 0.4971919655799866,
+  "epochs_run": 2,
+  "train_interactions": 8041644,
+  "test_interactions": 1955304,
+  "cold_items": 2136,
+  "history": [
+    {
+      "model": "MF",
+      "split": 2,
+      "epoch": 1,
+      "test_auc": 0.4971919655799866,
+      "evaluated_users": 65430,
+      "seconds": 15.553053617477417
+    },
+    {
+      "model": "MF",
+      "split": 2,
+      "epoch": 2,
+      "test_auc": 0.4920556843280792,
+      "evaluated_users": 65430,
+      "seconds": 15.303304672241211
+    }
+  ]
+}

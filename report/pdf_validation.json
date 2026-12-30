@@ -1,0 +1,20 @@
+{
+  "file": "高维期末报告-何奕萱.pdf",
+  "total_pages": 21,
+  "body_pages": 19,
+  "appendix_start_page": 20,
+  "code_appendix_start_page": 21,
+  "body_page_limit_20": true,
+  "title_present": true,
+  "all_problem_sections_present": true,
+  "final_E1_E2_present": true,
+  "rerun_appendix_present": true,
+  "rerun_appendix_no_time_or_personal_info": true,
+  "rerun_screenshots_count": 0,
+  "rerun_appendix_images_absent": true,
+  "code_appendix_repo_link_present": true,
+  "code_appendix_repo_link_clickable": true,
+  "code_appendix_single_page": true,
+  "placeholder_absent": true,
+  "empty_pages": []
+}

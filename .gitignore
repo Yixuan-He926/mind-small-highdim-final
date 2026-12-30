@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+results/predictions/
+results/logs/
+data/raw/
+data/given/
+data/processed/*.npy
+data/processed/*.npz

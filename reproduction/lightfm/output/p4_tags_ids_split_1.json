@@ -1,0 +1,35 @@
+{
+  "model": "tags_ids",
+  "split": 1,
+  "best_test_auc": 0.7300829291343689,
+  "epochs_run": 3,
+  "train_interactions": 8028799,
+  "test_interactions": 1968149,
+  "cold_items": 2136,
+  "history": [
+    {
+      "model": "tags_ids",
+      "split": 1,
+      "epoch": 1,
+      "test_auc": 0.7277469038963318,
+      "evaluated_users": 65926,
+      "seconds": 58.37260699272156
+    },
+    {
+      "model": "tags_ids",
+      "split": 1,
+      "epoch": 2,
+      "test_auc": 0.7300829291343689,
+      "evaluated_users": 65926,
+      "seconds": 58.09191870689392
+    },
+    {
+      "model": "tags_ids",
+      "split": 1,
+      "epoch": 3,
+      "test_auc": 0.7244985103607178,
+      "evaluated_users": 65926,
+      "seconds": 58.24526858329773
+    }
+  ]
+}

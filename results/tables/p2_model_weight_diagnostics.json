@@ -1,0 +1,26 @@
+[
+  {
+    "seed": 11,
+    "seen_news_items": 14002,
+    "item_bias_spearman_with_ctr": 0.23255827525527742,
+    "item_bias_sd": 0.09687676280736923,
+    "item_residual_norm_mean": 0.37595054507255554,
+    "user_residual_norm_mean": 1.1934056282043457
+  },
+  {
+    "seed": 22,
+    "seen_news_items": 14002,
+    "item_bias_spearman_with_ctr": 0.23132159989656997,
+    "item_bias_sd": 0.09651792049407959,
+    "item_residual_norm_mean": 0.37475156784057617,
+    "user_residual_norm_mean": 1.1917470693588257
+  },
+  {
+    "seed": 33,
+    "seen_news_items": 14002,
+    "item_bias_spearman_with_ctr": 0.23066802732371988,
+    "item_bias_sd": 0.0965501070022583,
+    "item_residual_norm_mean": 0.3762056827545166,
+    "user_residual_norm_mean": 1.1909416913986206
+  }
+]

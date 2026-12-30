@@ -1,0 +1,30 @@
+{
+  "status": "completed",
+  "created_utc": "2026-12-27T07:58:13.281178+00:00",
+  "analysis_role": "post-hoc exploratory optimization-step control on validation only; never used for model selection",
+  "spec": {
+    "structure": "both",
+    "history": "full",
+    "dimension": 64,
+    "id_regularisation": 0.01,
+    "rhos": [
+      0.15,
+      0.35,
+      1.0
+    ],
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "target_steps": 75,
+    "batch_size": 256,
+    "evaluation_split": "validation"
+  },
+  "code_sha256": {
+    "ranking.py": "6a92b917d9c29d57ab81d564542c69cb041793777cf53c9aecc889fbdfc5f691",
+    "mind_data.py": "c138f50afc90bf7677fdca0468b1647b68f7a810d02baaf19392bb22e6e9f829",
+    "run_step_control.py": "438f4edb3a07f57ce3fd34c2e67828336373c9eabfc6686b23e1df27ac21101d"
+  },
+  "completed_utc": "2026-12-27T08:01:39.704434+00:00"
+}

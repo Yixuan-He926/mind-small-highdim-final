@@ -1,0 +1,11 @@
+{
+  "nonempty_history_impressions": 6188,
+  "positive_candidate_mean": 0.2094884067773819,
+  "negative_candidate_mean": 0.15208685398101807,
+  "within_impression_difference": 0.060165926814079285,
+  "within_impression_difference_ci95": [
+    0.05728423531050681,
+    0.06319939805236577
+  ],
+  "fraction_impressions_positive_above_negative": 0.6969941822882999
+}

@@ -20,7 +20,11 @@ GUARD_NOTES = {
 pattern = re.compile(r"^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] === (.*?) ===$")
 starts: dict[str, datetime] = {}
 rows: list[tuple[str, str, int, str]] = []
-raw_text = LOG.read_bytes().decode("utf-8", errors="ignore").replace("\x00", "").lstrip("\ufeff")
+raw_text = (
+    LOG.read_bytes().decode("utf-8", errors="ignore").replace("\x00", "").lstrip("\ufeff")
+    if LOG.exists()
+    else ""
+)
 for raw in raw_text.splitlines():
     match = pattern.match(raw.strip())
     if not match:
@@ -42,10 +46,12 @@ for raw in raw_text.splitlines():
     elif body != "ALL STEPS FINISHED":
         starts[body] = stamp
 
-print("VSCode integrated terminal - full rerun summary (2026-12-30, UTC+8)")
+print("VSCode integrated terminal - full rerun summary")
 print("-" * 100)
 print(f"{'Stage':<42}{'End':<10}{'Exit':<6}{'Duration / note'}")
 print("-" * 100)
+if not rows:
+    print("(results/logs/full_rerun_console.log not present; stage table skipped)")
 for label, end, exit_code, note in rows:
     print(f"{label:<42}{end:<10}{exit_code:<6}{note}")
 print("-" * 100)
